@@ -41,6 +41,19 @@ yarn-error.log*
 # supabase
 /supabase/.temp
 
+# AI agent docs & skills — local only, jangan di-commit/di-push
+# Semua markdown kecuali README.md (AGENTS.md, PRD, TASKS, SKILL.md, dll)
+*.md
+!README.md
+# Folder skill/agent
+skills/
+.agents/
+.claude/
+.cursor/
+.codex/
+.windsurf/
+.github/copilot-instructions.md
+
 # vercel
 .vercel
 
