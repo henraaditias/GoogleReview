@@ -1,4 +1,4 @@
--- 20261208172000_create_profiles.sql
+-- 20261208112222_create_profiles.sql
 -- Fondasi identitas aplikasi: enum role/status, profiles, trigger signup, RLS dasar.
 
 -- Enum tertutup -------------------------------------------------------------
