@@ -163,7 +163,7 @@ Jika sebuah dependency dibutuhkan untuk menyelesaikan task, **ajukan sebagai rek
 
 1. **Supabase Auth adalah satu-satunya sumber identitas.** Password, hash, token verifikasi, dan sesi dikelola Supabase. **Jangan pernah** menyimpan password/hash di tabel aplikasi.
 2. **Server adalah otoritas.** Setiap keputusan role, status verifikasi, dan kepemilikan data diverifikasi di server (server component, server action, route handler) **dan** di database (RLS).
-3. **Middleware hanya untuk UX**, bukan kontrol keamanan. Middleware boleh melakukan redirect cepat, tetapi setiap akses data tetap harus lolos guard server + RLS.
+3. **Proxy (Next.js 16; sebelumnya `middleware`) hanya untuk UX**, bukan kontrol keamanan. Proxy boleh melakukan redirect cepat, tetapi setiap akses data tetap harus lolos guard server + RLS.
 4. **Tidak ada operasi sensitif dari client.** Pembuatan user, perubahan role, approval verifikasi, pembuatan undangan, dan penulisan audit log dilakukan di server dengan service role **hanya di server**.
 
 ### 5.2 Alur Tingkat Tinggi
@@ -177,7 +177,7 @@ Browser
   │                                                   ├─► Postgres (profiles, businesses) via RLS
   │                                                   └─► audit_logs (service role, server only)
   │
-  └─ GET /admin/* , /business/* ─► Middleware (redirect UX) ─► Server guard
+  └─ GET /admin/* , /business/* ─► Proxy (redirect UX) ─► Server guard
                                                               ├─ session valid?
                                                               ├─ role sesuai?
                                                               ├─ email verified?

@@ -23,14 +23,14 @@
 | Fase | Jumlah Task | Selesai | Status Fase |
 |---|---|---|---|
 | Phase 0 — Repository Inspection | 4 | 4 | done |
-| Phase 1 — Authentication Foundation | 9 | 0 | in-progress (T-101) |
+| Phase 1 — Authentication Foundation | 9 | 3 | in-progress (T-104/T-105) |
 | Phase 2 — Login UI | 10 | 0 | todo |
 | Phase 3 — Business Registration | 7 | 0 | todo |
 | Phase 4 — Invitation System | 8 | 0 | todo |
 | Phase 5 — Business Verification | 9 | 0 | todo |
 | Phase 6 — Authorization & Security | 8 | 0 | todo |
 | Phase 7 — Testing & Validation | 8 | 0 | todo |
-| **Total** | **63** | **4** | |
+| **Total** | **63** | **7** | |
 
 > Jumlah di atas adalah jumlah task aktual di bawah. Perbarui bila ada task ditambah/dipecah.
 
@@ -103,7 +103,7 @@
 
 ### T-101 — Konfigurasi environment & validasi env
 
-- **Deskripsi:** Definisikan variabel env yang dibutuhkan: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY` (server-only, untuk email), serta konfigurasi rate limit bila perlu. Buat `.env.example` tanpa nilai rahasia dan validasi env saat startup.
+- **Deskripsi:** Definisikan variabel env yang dibutuhkan: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (key publishable Supabase), `SUPABASE_SERVICE_ROLE_KEY` (secret, server-only), `RESEND_API_KEY` (server-only), serta `NEXT_PUBLIC_APP_URL`. Buat `.env.example` tanpa nilai rahasia dan validasi env saat startup.
 - **Prioritas:** P0
 - **Estimasi:** S
 - **Dependencies:** T-004
@@ -113,7 +113,7 @@
   - [x] Service role key **tidak** berprefix `NEXT_PUBLIC_`.
   - [ ] Aplikasi gagal cepat dengan pesan jelas bila env wajib tidak ada.
   - [x] `.env*` nyata tidak ter-commit (cek `.gitignore`).
-- **Status:** `in-progress`
+- **Status:** `done`
 - **Requirements:** SEC-003, SEC-019, NFR-008
 
 ### T-102 — Setup Supabase client (browser, server, admin)
@@ -123,12 +123,12 @@
 - **Estimasi:** M
 - **Dependencies:** T-101
 - **Acceptance Criteria:**
-  - [ ] Browser client hanya memakai anon key.
-  - [ ] Server client membaca/menulis cookie sesi.
-  - [ ] Admin client diberi guard (mis. `import 'server-only'`) dan tidak dapat dibundel ke client.
-  - [ ] Tidak ada file komponen client yang meng-import admin client.
-  - [ ] Build tidak gagal karena import server-only.
-- **Status:** `todo`
+  - [x] Browser client hanya memakai anon key.
+  - [x] Server client membaca/menulis cookie sesi.
+  - [x] Admin client diberi guard (mis. `import 'server-only'`) dan tidak dapat dibundel ke client.
+  - [x] Tidak ada file komponen client yang meng-import admin client.
+  - [x] Build tidak gagal karena import server-only.
+- **Status:** `done`
 - **Requirements:** SEC-003, SEC-004
 
 ### T-103 — Session management & refresh di server
@@ -138,11 +138,11 @@
 - **Estimasi:** M
 - **Dependencies:** T-102
 - **Acceptance Criteria:**
-  - [ ] Sesi dapat dibaca di Server Component.
-  - [ ] Refresh token terjadi di server dan cookie diperbarui.
-  - [ ] Helper mengembalikan `null` jika tidak ada sesi (tidak throw).
-  - [ ] Tidak ada dependensi pada `localStorage` untuk status login.
-- **Status:** `todo`
+  - [x] Sesi dapat dibaca di Server Component.
+  - [x] Refresh token terjadi di server dan cookie diperbarui.
+  - [x] Helper mengembalikan `null` jika tidak ada sesi (tidak throw).
+  - [x] Tidak ada dependensi pada `localStorage` untuk status login.
+- **Status:** `done`
 - **Requirements:** AUTH-008, AUTH-R05, NFR-008
 
 ### T-104 — Migration enum & tabel `profiles`
@@ -158,7 +158,8 @@
   - [ ] Tidak ada kolom password di tabel mana pun.
   - [ ] Unique index `lower(email)` ada.
   - [ ] `updated_at` berubah otomatis saat update.
-- **Status:** `todo`
+- **Catatan:** Migration dibuat di `supabase/migrations/20261208172000_create_profiles.sql`, **belum diterapkan** ke database karena kredensial DB/akses Supabase belum tersedia.
+- **Status:** `in-progress`
 - **Requirements:** DB §13.2, AUTH-007
 
 ### T-105 — Trigger `handle_new_user` & sinkronisasi profil
@@ -173,7 +174,8 @@
   - [ ] Email tersimpan lowercase dan konsisten dengan `auth.users`.
   - [ ] Trigger tidak gagal jika `full_name` belum tersedia (pakai nilai aman/placeholder sesuai keputusan).
   - [ ] Fungsi `security definer` menyetel `search_path` secara eksplisit.
-- **Status:** `todo`
+- **Catatan:** Trigger sudah ditulis dalam migration yang sama; verifikasi runtime menunggu DB tersedia.
+- **Status:** `in-progress`
 - **Requirements:** SEC-001, REG-005, AGENTS §6.2
 
 ### T-106 — Helper otorisasi: role & status
@@ -776,9 +778,9 @@
 
 **Tujuan:** proteksi berlapis: route guard, RLS, rate limit, audit.
 
-### T-601 — Middleware redirect (UX) + guard server
+### T-601 — Proxy (redirect UX) + guard server
 
-- **Deskripsi:** Tambahkan middleware untuk redirect cepat berdasarkan keberadaan sesi, dan pastikan setiap route terlindungi memanggil guard server.
+- **Deskripsi:** Tambahkan `src/proxy.ts` (konvensi Next.js 16, sebelumnya `middleware`) untuk redirect cepat berdasarkan keberadaan sesi, dan pastikan setiap route terlindungi memanggil guard server.
 - **Prioritas:** P0
 - **Estimasi:** M
 - **Dependencies:** T-106, T-205

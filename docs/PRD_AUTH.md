@@ -744,7 +744,7 @@ Angka awal dapat disesuaikan setelah observasi; yang final adalah **adanya** bat
 
 ### 15.5 Enforcement **[FINAL]**
 
-- **Middleware:** redirect cepat berbasis ada/tidaknya sesi. **Bukan** satu-satunya kontrol.
+- **Proxy (Next.js 16, sebelumnya `middleware`):** redirect cepat berbasis ada/tidaknya sesi. **Bukan** satu-satunya kontrol.
 - **Server guard:** setiap halaman/aksi terlindungi memanggil helper `requireAuth()`, `requireRole()`, `requireVerifiedBusiness()`.
 - **RLS:** lapisan terakhir; query tidak mengembalikan data di luar hak.
 - **Client UI:** hanya menyembunyikan elemen, bukan otorisasi.
